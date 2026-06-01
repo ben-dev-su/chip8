@@ -176,7 +176,8 @@ static bool execute(chip8_t *chip8, decoded_instruction_t *instr) {
       break;
 
     default:
-      fprintf(stderr, "Unknown opcode: %u\n", subop);
+      log_opcode("Unknown opcode", instr->type);
+      log_opcode("Unknown sub opcode", subop);
     }
   } break;
 
@@ -298,7 +299,8 @@ static bool execute(chip8_t *chip8, decoded_instruction_t *instr) {
       chip8->v[instr->reg_x] = chip8->v[instr->reg_x] << 1;
       break;
     default:
-      fprintf(stderr, "Unknown opcode: %u\n", subop);
+      log_opcode("Unknown opcode", instr->type);
+      log_opcode("Unknown sub opcode", subop);
     }
     break;
   }
@@ -369,11 +371,12 @@ static bool execute(chip8_t *chip8, decoded_instruction_t *instr) {
       chip8->I += chip8->v[instr->reg_x];
       break;
     default:
-      fprintf(stderr, "Unknown opcode: %u\n", subop);
+      log_opcode("Unknown opcode", instr->type);
+      log_opcode("Unknown sub opcode", subop);
     }
   } break;
   default:
-    fprintf(stderr, "Unknown opcode: %u\n", instr->type);
+    log_opcode("Unknown opcode", instr->type);
   }
   return true;
 }
