@@ -137,9 +137,6 @@ static void fetch(chip8_t *chip8) {
 /* TODO: opcodes to implement
 
 0nnn: jump to native assembler subroutine at 0xNNN
-Bnnn: jump to address NNN + v0 Cxnn: set vx to a random value masked (bitwise
-AND) with NN
-
 Ex9E: skip next opcode if key in the lower 4 bits of vX is pressed
 ExA1: skip next opcode if key in the lower 4 bits of vX is not pressed
 Fx07: set vX to the value of the delay timer
@@ -315,8 +312,18 @@ static bool execute(chip8_t *chip8, decoded_instruction_t *instr) {
     break;
   }
 
-    // Dxyn: draw 8xN pixel sprite at position vX, vY with data starting at the
-    // address in I, I is not changed [Quirk 7] [Quirk 8] [Quirk 9] [Quirk 10]
+  // Bnnn: jump to address NNN + v0
+  case 0xB000:
+    chip8->I = instr->nnn + chip8->v[0];
+    break;
+    // Cxnn: set vx to a random value masked (bitwise AND) with NN
+  case 0xC000:
+    chip8->v[instr->reg_x] = (rand() % 0x100) & instr->nn;
+    break;
+
+  // Dxyn: draw 8xN pixel sprite at position vX, vY with data starting at
+  // the address in I, I is not changed [Quirk 7] [Quirk 8] [Quirk 9] [Quirk
+  // 10]
   case 0xD000: {
     uint8_t xpos = chip8->v[instr->reg_x];
     uint8_t ypos = chip8->v[instr->reg_y];
