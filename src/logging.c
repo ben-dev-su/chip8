@@ -27,13 +27,14 @@ void log_chip8_state(const chip8_t *chip8) {
           "|  " MUTED "PC" RESET " %s0x%04X " RESET "| " MUTED "I" RESET
           " %s0x%04X " RESET "| " MUTED "OP" RESET " %s0x%04X " RESET "| " MUTED
           "DT" RESET " %s0x%02X " RESET "| " MUTED "ST" RESET " %s0x%02X " RESET
-          " |\n"
-          "+- " BOLD "V0-VF " RESET
-          "------------------------------------------------+\n",
+          " |\n",
           hl(chip8->pc, prev_state.pc), chip8->pc, hl(chip8->I, prev_state.I),
           chip8->I, hl(chip8->opcode, prev_state.opcode), chip8->opcode,
           hl(chip8->delay_timer, prev_state.delay_timer), chip8->delay_timer,
           hl(chip8->sound_timer, prev_state.sound_timer), chip8->sound_timer);
+
+  fprintf(stderr, "+- " BOLD "V0-VF " RESET
+                  "------------------------------------------------+\n");
 
   for (size_t i = 0; i < 16; i++) {
     fprintf(stderr, "|  " MUTED "V%zX" RESET "  %s0x%02X  " RESET, i,
@@ -60,6 +61,17 @@ void log_chip8_state(const chip8_t *chip8) {
           "|  " BOLD "%10lu " RESET
           "                                           |\n",
           cycle++);
+
+  fprintf(stderr, "+- " BOLD "Keys " RESET
+                  "-------------------------------------------------+\n");
+
+  for (size_t i = 0; i < 16; i++) {
+    fprintf(stderr, "|  " MUTED "K%zX" RESET "  %s0x%02X  " RESET, i,
+            hl(chip8->keys[i], prev_state.keys[i]), chip8->keys[i]);
+    if (i % 4 == 3) {
+      fprintf(stderr, "     |\n");
+    }
+  }
   fprintf(stderr,
           "+--------------------------------------------------------+\n\n");
   memcpy(&prev_state, chip8, sizeof(*chip8));

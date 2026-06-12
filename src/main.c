@@ -11,7 +11,10 @@ int main() {
   chip8_t chip;
   sdl_t sdl;
   chip8_initialise(&chip);
-  char *file_name = "res/roms/chip8-test-suite/3-corax+.ch8";
+  /* char *file_name = "res/roms/chip8-test-suite/3-corax+.ch8"; */
+  /* char *file_name = "res/roms/Maze (alt) [David Winter, 199x].ch8"; */
+  /* char *file_name = "res/roms/chip8-test-suite/6-keypad.ch8"; */
+  char *file_name = "res/roms/Life [GV Samways, 1980].ch8";
   if (!chip8_load_game(&chip, file_name)) {
     printf("Unable to load game: %s", file_name);
     exit(1);
@@ -21,13 +24,13 @@ int main() {
     exit(1);
   }
 
-  struct timespec ts = {.tv_sec = 0, .tv_nsec = 166666667};
+  struct timespec ts = {.tv_sec = 0, .tv_nsec = 1666667};
   while (1) {
     if (!chip8_emulate_cycle(&chip)) {
       printf("chip8 can't be NULL (forgot to initialise?): %p", &chip);
       break;
     }
-    if (!process_events()) {
+    if (!process_events(&chip)) {
       break;
     }
     render(&chip, &sdl);

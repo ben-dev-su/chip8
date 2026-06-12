@@ -117,6 +117,14 @@ bool chip8_emulate_cycle(chip8_t *chip8) {
     return false;
   }
 
+  if (chip8->delay_timer > 0) {
+    chip8->delay_timer--;
+  }
+
+  if (chip8->sound_timer > 0) {
+    chip8->sound_timer--;
+  }
+
 #ifdef DEBUG
   log_chip8_state(chip8);
 #endif
@@ -137,12 +145,6 @@ static void fetch(chip8_t *chip8) {
 /* TODO: opcodes to implement
 
 0nnn: jump to native assembler subroutine at 0xNNN
-Ex9E: skip next opcode if key in the lower 4 bits of vX is pressed
-ExA1: skip next opcode if key in the lower 4 bits of vX is not pressed
-Fx07: set vX to the value of the delay timer
-Fx0A: wait for a key pressed and released and set vX to it
-Fx15: set delay timer to vX
-Fx18: set sound timer to vX, sound is played until timer reaches zero
 Fx29: set I to the 5 line high hex sprite for the lowest nibble in vX
  */
 static void decode(const chip8_t *chip8, decoded_instruction_t *instr) {
@@ -345,10 +347,52 @@ static bool execute(chip8_t *chip8, decoded_instruction_t *instr) {
     }
     break;
   }
+
+  case 0xE000: {
+    uint16_t subop = instr->nn;
+    switch (subop) {
+      // Ex9E: skip next opcode if key in the lower 4 bits of vX is pressed
+    case 0x9E:
+      if (chip8->keys[chip8->v[instr->reg_x]]) {
+        chip8->pc += 2;
+      }
+      break;
+      // ExA1: skip next opcode if key in the lower 4 bits of vX is not pressed
+    case 0xA1:
+      if (!chip8->keys[chip8->v[instr->reg_x]]) {
+        chip8->pc += 2;
+      }
+      break;
+    }
+    break;
+  }
+
   case 0xF000: {
     uint16_t subop = instr->nn;
     switch (subop) {
+    // Fx07: set vX to the value of the delay timer
+    case 0x07:
+      chip8->v[instr->reg_x] = chip8->delay_timer;
+      break;
 
+      // Fx0A: wait for a key pressed and released and set vX to it
+    case 0x0A:
+      for (size_t i = 0; i < sizeof(*chip8->keys); i++) {
+        if (!chip8->keys[i]) {
+          chip8->v[instr->reg_x] = i;
+        }
+      }
+      break;
+
+    // Fx15: set delay timer to vX
+    case 0x15:
+      chip8->delay_timer = chip8->v[instr->reg_x];
+      break;
+
+    // Fx18: set sound timer to vX, sound is played until timer reaches zero
+    case 0x18:
+      chip8->sound_timer = chip8->v[instr->reg_x];
+      break;
       // Fx33: write the value of vX as BCD value at the addresses I, I+1 and
       // I+2
     case 0x33: {

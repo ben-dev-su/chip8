@@ -11,5 +11,5 @@ typedef struct Sdl {
 
 bool setup_backend(sdl_t *sdl);
 void clean_up_backend(sdl_t *sdl);
-void render(chip8_t *chip8, sdl_t *sdl);
-bool process_events();
+void render(const chip8_t *chip8, sdl_t *sdl);
+bool process_events(chip8_t *chip8);
